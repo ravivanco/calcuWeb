@@ -1,10 +1,51 @@
-﻿import type { PriceList, QuoteLine } from '../types/calculator';
+﻿import type { QuoteLine } from '../types/calculator';
 import { formatCurrency, quoteTotals, unitLabel } from '../utils/calculator';
-import { NumericInput } from './NumericInput';
-export function QuoteTable({ lines, editable = false, prices = {}, onPrice }: { lines: QuoteLine[]; editable?: boolean; prices?: PriceList; onPrice?: (id: string, value: string) => void }) {
-  return <div className="table-scroll" tabIndex={0} role="region" aria-label="Partidas de la cotización"><table className="quote-table"><thead><tr><th scope="col">Material</th><th scope="col">Cantidad</th><th scope="col">Precio USD</th><th scope="col">Subtotal</th></tr></thead><tbody>{lines.map(line => <tr key={line.id}><th scope="row"><strong>{line.name}</strong><small>{line.kind === 'adhesive' ? 'Adhesivo incluido' : line.kind === 'main' ? 'Material principal' : 'Complemento seleccionado'}{!line.available && ' · No disponible según manual'}</small><small>Vendedor: {line.sellerNames.join(' / ')}</small></th><td>{line.quantity === null ? <span className="pending-text">Por confirmar</span> : <>{line.quantity}<small>{unitLabel(line.unit, line.quantity)}</small></>}</td><td>{editable && line.available && line.quantity !== null ? <NumericInput money aria-label={`Precio en presupuesto de ${line.name}`} placeholder="Por cotizar" value={prices[line.priceId]} onValue={value => onPrice?.(line.priceId, value)}/> : line.unitPriceUSD === null ? 'Por cotizar' : formatCurrency(line.unitPriceUSD)}</td><td>{line.subtotalUSD === null ? <span className="pending-text">{line.quantity === null ? 'Por confirmar' : 'Por cotizar'}</span> : formatCurrency(line.subtotalUSD)}</td></tr>)}</tbody></table></div>;
+
+export function QuoteTable({ lines }: { lines: QuoteLine[] }) {
+  return (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label="Partidas de la cotización">
+      <table className="quote-table">
+        <thead>
+          <tr>
+            <th scope="col">Material</th>
+            <th scope="col">Cantidad</th>
+            <th scope="col">Precio almacén</th>
+            <th scope="col">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map(line => (
+            <tr key={line.id}>
+              <th scope="row">
+                <strong>{line.name}</strong>
+                {line.measure && <small>Medida: {line.measure}</small>}
+                <small>{line.kind === 'main' ? 'Material principal · 10% de desperdicio incluido' : 'Venta adicional'}</small>
+              </th>
+              <td>{line.quantity}<small>{unitLabel(line.unit, line.quantity)}</small></td>
+              <td>{line.unitPriceUSD === null ? <span className="pending-text">Consultar</span> : formatCurrency(line.unitPriceUSD)}</td>
+              <td>{line.subtotalUSD === null ? <span className="pending-text">Consultar con tu asesor</span> : formatCurrency(line.subtotalUSD)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
+
 export function QuoteTotals({ lines }: { lines: QuoteLine[] }) {
   const total = quoteTotals(lines);
-  return <div className="quote-totals"><div><span>{total.incomplete ? 'Subtotal de partidas con precio' : 'Total estimado'} · USD</span><strong>{total.hasPrices ? formatCurrency(total.amount) : 'Por cotizar'}</strong></div>{total.incomplete && <p className="pending-text">Cotización incompleta · {total.pendingCount > 0 && 'adhesivo por confirmar · '}{total.missingPriceCount > 0 && `${total.missingPriceCount} precios pendientes`}{total.unassignedSeller && ' · vendedor por asignar'}</p>}<p>Precios ingresados manualmente. Sin impuestos, flete ni mano de obra.</p></div>;
+  return (
+    <div className="quote-totals">
+      <div>
+        <span>Total precio almacén · USD</span>
+        <strong>{total.hasPrices ? formatCurrency(total.amount) : '—'}</strong>
+      </div>
+      {total.pendingPriceCount > 0 && (
+        <p className="pending-text">
+          {total.pendingPriceCount === 1 ? '1 artículo' : `${total.pendingPriceCount} artículos`} con precio por consultar con tu asesor.
+        </p>
+      )}
+      <p>Precios de almacén referenciales. Confirma stock y precio vigente con tu asesor. No incluye flete ni instalación.</p>
+    </div>
+  );
 }

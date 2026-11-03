@@ -1,67 +1,52 @@
-﻿# Calculadora DECOKASA
+﻿# Cotizador DECOKASA
 
-Herramienta comercial en React, TypeScript y Vite, basada en las 20 presentaciones del Manual Técnico Comercial DECOKASA. Datos y cotizaciones guardados en este navegador.
+Herramienta web para que los **clientes** calculen y coticen revestimientos DECOKASA a **precio almacén** y contacten a un asesor para obtener un descuento. React, TypeScript y Vite; sin servidor.
 
 ## Ejecutar
 
-Requiere Node.js 22.12 o posterior compatible con Vite 8.
+Requiere Node.js 22.12 o posterior.
 
 ```powershell
 npm ci
-npm run dev
+npm run dev        # http://localhost:3000
+npm test           # pruebas unitarias
+npm run test:e2e   # pruebas de navegador (Chrome instalado)
+npm run build      # compilación en dist/
 ```
 
-Vite inicia en el puerto 3000 o el siguiente disponible. No se necesitan claves de servicios externos.
+## Flujo
 
-```powershell
-npm test
-npm run test:e2e
-npm run build
-npm run preview
-```
+Material → Medidas → Instalación → Venta adicional → Cotización.
 
-Las pruebas de navegador usan Google Chrome instalado, sin abrir una ventana. La compilación queda en `dist/`.
+- **Material**: 25 presentaciones con medida, cobertura y precio almacén (PVP). Las variantes con la misma medida y distinto precio son opciones separadas.
+- **Medidas**: ancho × alto o m², varias superficies y descuento de puertas o ventanas. Desperdicio fijo del 10% y compra de piezas o cajas completas.
+- **Instalación**: cantidad aproximada de la Base Maestra y su cálculo para las piezas del cliente (p. ej. «7 Gorillax o 63 vinchas»), más complementos y combinaciones recomendados con la nota del borrador.
+- **Venta adicional**: Gorillax, vinchas, perfiles, zócalos… Solo se suman si el cliente los marca. Sin precio confirmado: «Precio con tu asesor».
+- **Cotización**: total a precio almacén, presupuesto acumulado, CSV e impresión con membrete.
+- **Obtén un descuento**: oferta flotante con el asesor asignado y WhatsApp con la cotización ya escrita.
 
-## Flujo comercial
+## Asesores y rotación
 
-Vendedor → Material → Medidas → Instalación → Cotización.
+`src/data/advisors.ts`: 22 asesores con grupo y teléfono empresarial (sin cédulas). Ciclo de 33 turnos por round-robin ponderado: Wendy Chicaiza y Nataly Franco 3 turnos, demás CRM 2, Freelance 1. El turno avanza cada 5 minutos, así que clientes que llegan en momentos distintos reciben asesores sucesivos; cada navegador conserva su asesor 30 días (`src/hooks/useAdvisor.ts`). Sin servidor no existe un contador compartido: el reparto es estadístico, no exacto.
 
-- Selector buscable de los 15 vendedores, sin persona preseleccionada. La selección persiste y cada cálculo guardado conserva su vendedor, aunque cambie el del formulario.
-- Nueve familias visuales y 20 presentaciones. Las miniaturas generadas son ilustrativas; no representan acabados oficiales ni disponibilidad.
-- Ancho × alto o superficie bruta en m², varias superficies y descuento de puertas o ventanas. Esquema orientativo sin posiciones de aberturas.
-- Desperdicio fijo del 10%, sobre material principal, con compra de piezas o cajas completas. Desperdicio y excedente por redondeo se muestran por separado.
-- Adhesivo obligatorio para los productos que lo requieren, calculado automáticamente sobre piezas base, sin piezas de reserva. Su precio se incluye cuando está configurado.
-- Complementos compatibles opcionales. Consumo automático si consta en el catálogo; cantidad manual identificada si no hay rendimiento confirmado.
-- Cotización lateral fija en escritorio y debajo del formulario en móvil. El enlace de los pasos permite saltar al detalle, sin barras que cubran controles.
-- Presupuesto acumulado, reutilización, CSV e impresión/PDF del cálculo actual o del presupuesto guardado.
-- Precios manuales en USD. Un precio ausente significa “Por cotizar”; un cero ingresado explícitamente sí es un precio válido. Sin impuestos, flete ni mano de obra automáticos.
+## Fuentes de datos
 
-## Reglas y fuentes
+| Archivo | Uso |
+|---|---|
+| `src/data/catalog.ts` | Base Maestra «(BORRADOR 2) (1)»: precios PVP, medidas, instalación, recomendaciones. |
+| `src/data/extras.ts` | Venta adicional con PVP de «COMISION ACTUALIZADO 2026» cuando el nombre coincide. |
+| `src/data/advisors.ts` | Asesores y rotación. |
 
-Fuente: `documentos/Manual_Tecnico_Comercial_DECOKASA.pdf`. Catálogo: `src/data/catalog.ts`. Las medidas, coberturas y rendimientos confirmados de este archivo se conservaron. Las coberturas de cálculo usan las dimensiones exactas; las publicadas pueden estar redondeadas. Piso PVC se vende en cajas de 5 m².
-
-`src/utils/calculator.ts` fija el 10%, calcula material e insumos, consolida y exporta. Los consumos compartidos se suman antes de redondear envases y fijaciones. `src/data/installation.ts` separa adhesivo obligatorio y complementos opcionales. No se puede sustituir un rendimiento automático desde la selección de complementos.
-
-El rendimiento de Gorilax para PVC es ambiguo: el manual escribe «1 x plancha por lámina». La cantidad se conserva pendiente; la empresa debe confirmar el número de láminas por envase y su presentación. Esa cotización permanece incompleta aunque el material tenga precio. El silicón transparente de piedra traslúcida mantiene la condición “no disponible” del manual. No se añadieron fijaciones contradictorias al piso autoadhesivo.
-
-La asociación de rendimientos de las páginas 3 y 4 sigue el orden de filas del catálogo existente. Los datos no definidos no se inventan; los complementos manuales requieren confirmación de presentación y consumo.
-
-El formulario usa cálculo por área. El motor conserva el despiece de registros anteriores: orientación por rectángulo completo, sin reutilizar retazos ni descontar piezas por aberturas. En ese caso muestra los recortes del despiece separados del desperdicio y redondeo.
+Para cambiar precios o asesores se editan estos archivos y se vuelve a compilar.
 
 ## Persistencia
 
-`src/utils/storage.ts` valida y migra el espacio local. Mantiene la clave `decokasa_workspace_v2`, con esquema 3 y versión de reglas. Los cálculos anteriores se recalculan con 10% fijo y adhesivo obligatorio; el aviso pide revisar el vendedor cuando antes no existía. Los complementos compatibles se conservan. Un registro actual dañado no borra presupuestos y precios válidos.
+`localStorage['decokasa_workspace_v2']` guarda medidas, adicionales y presupuesto (los precios siempre se leen del catálogo). Los datos de la versión anterior se migran: se descartan vendedor, precios manuales y complementos antiguos, y las presentaciones renombradas se resuelven. `localStorage['decokasa_asesor_v1']` guarda el asesor asignado.
 
-“Nuevo cálculo” restablece material, medidas y complementos; conserva vendedor, precios y presupuesto. Vaciar el presupuesto requiere confirmación independiente.
+## Privacidad
 
-El selector de vendedor no es autenticación. No hay servidor, cuenta compartida ni inventario conectado.
+La aplicación se ejecuta en el navegador del cliente: todo lo que está en `src/` es público. No incluir precio asesor, precio local, comisiones ni cédulas. Los documentos internos de `documentos/` con esos datos están excluidos de git.
 
 ## Diseño y evidencias
 
-- `PRODUCT.md` y `DESIGN.md`: decisiones y restricciones.
-- `design-tokens.json` y `src/styles/tokens.css`: colores, espaciado e interacción.
-- `design-preview.html`: muestra interactiva del sistema visual, disponible en `/design-preview.html` durante el desarrollo.
-- `artifacts/capturas/`: capturas de escritorio y móvil.
-- `artifacts/verificacion.md`: alcance y resultados de la revisión.
-
-El manual Word anterior permanece en `output/docx/Manual_calculadora_DECOKASA.docx`; describe una versión previa y no se modificó en esta actualización.
+`PRODUCT.md`, `DESIGN.md`, `design-tokens.json`, `src/styles/tokens.css`. Capturas en `artifacts/capturas/` y PDF de prueba en `artifacts/cotizacion-verificada.pdf`.

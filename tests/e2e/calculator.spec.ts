@@ -1,54 +1,169 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
+
 const summary = (page: Page) => page.getByRole('complementary', { name: 'Resumen de cotización' });
-async function seller(page: Page, search = 'Marlon') { const field = page.getByRole('combobox', { name: 'Vendedor', exact: true }); await field.fill(search); await page.getByRole('option', { name: new RegExp(search) }).click(); }
-async function wpc(page: Page) { await page.getByRole('button', { name: 'Paneles WPC', exact: true }).click(); }
+const total = (page: Page) => summary(page).locator('.estimate-total');
 async function noOverflow(page: Page) { expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true); }
-test('vendedor buscable, teclado y foco visible; sin predeterminado ni campos eliminados', async ({ page }) => {
-  await page.goto('/'); const field = page.getByRole('combobox', { name: 'Vendedor', exact: true }); await expect(field).toHaveValue(''); await expect(page.getByRole('option')).toHaveCount(0);
-  await summary(page).getByRole('button', { name: 'Añadir al presupuesto' }).click(); await expect(field).toBeFocused(); await expect(page.getByText('Selecciona un vendedor para guardar o imprimir.')).toBeVisible();
-  await field.fill('Cinthya'); await field.press('ArrowDown'); await field.press('Enter'); await expect(field).toHaveValue('Cinthya García');
-  await page.reload(); await expect(field).toHaveValue('Cinthya García');
-  await field.focus(); await field.press('Tab'); const outline = await page.locator(':focus').evaluate(el => getComputedStyle(el).outlineStyle); expect(outline).not.toBe('none');
-  for (const text of ['Calculadora de materiales','Mi presupuesto','Parámetros de cálculo','Cómo se calculó']) await expect(page.getByText(text, { exact: true })).toHaveCount(0);
-  await expect(page.getByLabel(/nombre del proyecto|cliente/i)).toHaveCount(0);
+
+// Asesor fijo para que las pruebas no dependan del turno de la rotación.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('decokasa_asesor_v1')) localStorage.setItem('decokasa_asesor_v1', JSON.stringify({ id: 'wendy-chicaiza', assignedAt: new Date().toISOString() }));
+  });
 });
-test('adhesivo incluido, cambios de medidas y aberturas, complementos y persistencia', async ({ page }) => {
-  await page.goto('/'); await seller(page); await wpc(page); await expect(summary(page).getByText('Adhesivo incluido · 7 envases')).toBeVisible(); await expect(page.getByRole('checkbox', { name: /gorilax|adhesivo/i })).toHaveCount(0);
-  await page.getByLabel('Precio de Panel WPC', { exact: true }).fill('10'); await page.getByLabel('Precio de Gorilax · silicona estructural', { exact: true }).fill('6'); await expect(summary(page).locator('.estimate-total')).toHaveText(/282/);
-  await page.getByRole('checkbox', { name: 'Incluir Vinchas de fijación' }).check(); await page.getByLabel('Precio de Vinchas de fijación', { exact: true }).fill('0,10'); await expect(summary(page).locator('.estimate-total')).toHaveText(/288[,.]30/);
-  await page.getByRole('button', { name: 'Descontar puerta o ventana' }).click(); await expect(summary(page).getByText('Adhesivo incluido · 6 envases')).toBeVisible();
-  await page.reload(); await expect(page.getByRole('checkbox', { name: 'Incluir Vinchas de fijación' })).toBeChecked(); await expect(page.getByRole('combobox', { name: 'Vendedor', exact: true })).toHaveValue('Marlon Quishpe');
-  await page.getByRole('checkbox', { name: 'Incluir Vinchas de fijación' }).uncheck(); await expect(summary(page).getByText('Vinchas de fijación')).toHaveCount(0);
-  await page.getByLabel('Ancho superficie 1', { exact: true }).fill('7'); await expect(summary(page).getByText('Adhesivo incluido · 13 envases')).toBeVisible();
-  await expect(page.getByText('10% de desperdicio incluido', { exact: true }).first()).toBeVisible(); await expect(page.getByRole('spinbutton')).toHaveCount(0);
+
+test('precio almacén por variante, sin selector de vendedor ni campos eliminados', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('combobox', { name: 'Vendedor' })).toHaveCount(0);
+  await expect(page.getByText('misma medida, distinto acabado y precio')).toBeVisible();
+  const cards = page.getByRole('group', { name: 'Presentación de material' }).getByRole('button');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.nth(0)).toContainText(/43[,.]70/);
+  await expect(cards.nth(3)).toContainText(/17[,.]25/);
+  await expect(total(page)).toHaveText(/174[,.]80/);
+  await page.getByRole('button', { name: /Seleccionar Lámina PVC Bambú/ }).click();
+  await expect(total(page)).toHaveText(/69[,.]00/);
+  await expect(page.locator('.store-price')).toContainText(/17[,.]25/);
+  await expect(page.getByRole('spinbutton')).toHaveCount(0);
+  await expect(page.getByPlaceholder('Por cotizar')).toHaveCount(0);
+  for (const text of ['Calculadora de materiales', 'Mi presupuesto', 'Parámetros de cálculo', 'Cómo se calculó']) await expect(page.getByText(text, { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Piedras', exact: true }).click();
+  await page.getByRole('button', { name: /Seleccionar Piedra Translúcida/ }).click();
+  await expect(page.locator('.extras-empty')).toContainText('Consulta con tu asesor');
 });
-test('presupuesto conserva vendedor histórico, exportación CSV e impresión coherentes', async ({ page }) => {
+
+test('instalación, recomendaciones y venta adicional que solo se suma al marcarla', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Paneles WPC', exact: true }).click();
+  await expect(total(page)).toHaveText(/414[,.]00/);
+  await expect(page.locator('.install-estimate')).toContainText('7 Gorillax');
+  await expect(page.locator('.install-estimate')).toContainText('63 vinchas');
+  await expect(page.locator('.recommendation-note')).toContainText('recomendaciones opcionales');
+  await expect(summary(page).getByText('Venta adicional')).toHaveCount(0);
+
+  await page.getByRole('checkbox', { name: 'Sumar Gorillax · silicón estructural' }).check();
+  await expect(total(page)).toHaveText(/506[,.]61/);
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: 'Sumar Gorillax · silicón estructural' })).toBeChecked();
+  await expect(total(page)).toHaveText(/506[,.]61/);
+
+  await page.getByRole('checkbox', { name: 'Sumar Perfiles de WPC' }).check();
+  await page.getByLabel('Cantidad de Perfiles de WPC', { exact: true }).fill('3');
+  await expect(summary(page).getByText('1 artículo con precio por consultar')).toBeVisible();
+  await expect(total(page)).toHaveText(/506[,.]61/);
+
+  await page.getByRole('checkbox', { name: 'Sumar Gorillax · silicón estructural' }).uncheck();
+  await expect(total(page)).toHaveText(/414[,.]00/);
+  await page.getByRole('button', { name: 'Descontar puerta o ventana' }).click();
+  await expect(page.locator('.install-estimate')).toContainText('6 Gorillax');
+});
+
+test('oferta flotante con el asesor recomendado y WhatsApp con la cotización', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: /Obtén un descuento/ });
+  await expect(trigger).toBeVisible();
+  await expect(page.locator('.discount-offer')).toHaveClass(/is-shown/);
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Obtén un descuento adicional' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Wendy Chicaiza');
+  const href = await dialog.getByRole('link', { name: 'Escribir a Wendy por WhatsApp' }).getAttribute('href');
+  expect(href).toMatch(/^https:\/\/wa\.me\/593939139253\?text=/);
+  expect(decodeURIComponent(href!.split('text=')[1]!)).toContain('Lámina PVC Prime (1,22 × 2,44 m): 4 piezas');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await expect(summary(page).locator('.summary-advisor')).toContainText('Wendy Chicaiza');
+  await expect(summary(page).locator('.summary-advisor')).toContainText('093 913 9253');
+});
+
+test('presupuesto, CSV e impresión con membrete, medidas y asesor', async ({ page }) => {
   await page.addInitScript(() => { window.print = () => { document.documentElement.dataset.printRequested = 'true'; }; });
-  await page.goto('/'); await seller(page); await wpc(page); await summary(page).getByRole('button', { name: 'Añadir al presupuesto' }).click(); await expect(summary(page).getByRole('button', { name: 'Añadido al presupuesto' })).toBeVisible();
-  await seller(page, 'Cinthya'); await summary(page).getByRole('button', { name: /Guardados/ }).click(); const dialog = page.getByRole('dialog', { name: 'Presupuesto guardado' }); await expect(dialog).toBeVisible(); await expect(dialog.getByText('Vendedor: Marlon Quishpe', { exact: true }).first()).toBeVisible(); await expect(dialog.getByText(/Cinthya/)).toHaveCount(0);
-  const downloadPromise = page.waitForEvent('download'); await dialog.getByRole('button', { name: 'Descargar CSV' }).click(); const download = await downloadPromise; const csv = await readFile((await download.path())!, 'utf8'); expect(csv).toContain('Marlon Quishpe'); expect(csv).not.toContain('Cinthya'); expect(csv).toContain('"24"'); expect(csv).toContain('"7"');
-  await dialog.getByRole('button', { name: 'Imprimir o guardar PDF' }).click(); await expect(dialog).not.toBeVisible(); expect(await page.locator('html').getAttribute('data-print-requested')).toBe('true');
-  await page.emulateMedia({ media: 'print' }); await expect(page.locator('.screen-app')).not.toBeVisible(); await expect(page.locator('.print-sheet')).toContainText('Vendedor: Marlon Quishpe'); await expect(page.locator('.print-sheet')).not.toContainText('Cinthya'); await expect(page.locator('.print-sheet')).toContainText('10% de desperdicio incluido'); await page.pdf({ path: 'artifacts/cotizacion-verificada.pdf', format: 'A4', printBackground: true });
-  await page.emulateMedia({ media: 'screen' }); await page.reload(); await summary(page).getByRole('button', { name: /Guardados/ }).click(); await expect(dialog.getByText('Vendedor: Marlon Quishpe', { exact: true }).first()).toBeVisible();
+  await page.goto('/');
+  await page.getByRole('checkbox', { name: 'Sumar Gorillax · silicón estructural' }).check();
+  await summary(page).getByRole('button', { name: 'Añadir al presupuesto' }).click();
+  await expect(summary(page).getByRole('button', { name: 'Añadido al presupuesto' })).toBeVisible();
+  await summary(page).getByRole('button', { name: /Guardados/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Presupuesto guardado' });
+  await expect(dialog).toContainText('1,22 × 2,44 m');
+  const downloadPromise = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Descargar CSV' }).click();
+  const csv = await readFile((await (await downloadPromise).path())!, 'utf8');
+  expect(csv).toContain('"Medida"');
+  expect(csv).toContain('"1,22 × 2,44 m"');
+  expect(csv).toContain('"43.7"');
+  expect(csv).toContain('"52.92"');
+  await dialog.getByRole('button', { name: 'Imprimir o guardar PDF' }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(await page.locator('html').getAttribute('data-print-requested')).toBe('true');
+  await page.emulateMedia({ media: 'print' });
+  const sheet = page.locator('.print-sheet');
+  await expect(page.locator('.screen-app')).not.toBeVisible();
+  await expect(sheet.locator('.print-logo img')).toBeVisible();
+  await expect(sheet).toContainText('Tu asesor DECOKASA: Wendy Chicaiza');
+  await expect(sheet).toContainText('Medida: 1,22 × 2,44 m');
+  await expect(sheet).toContainText('www.decokasaecuador.com');
+  await expect(sheet).toContainText(/227[,.]72/);
+  await page.pdf({ path: 'artifacts/cotizacion-verificada.pdf', format: 'A4', printBackground: true });
 });
-test('PVC pendiente, complementos manuales y autoadhesivo sin adhesivo', async ({ page }) => {
-  await page.goto('/'); await seller(page); await page.getByLabel('Precio de Lámina PVC Prime', { exact: true }).fill('10'); await expect(summary(page).getByText('Subtotal de partidas con precio')).toBeVisible(); await expect(summary(page).getByText('Adhesivo por confirmar')).toBeVisible(); await expect(page.getByText('Rendimiento sin configurar')).toBeVisible();
-  await page.getByRole('checkbox', { name: 'Incluir Perfil de acabado', exact: true }).check(); await page.getByLabel('Cantidad de Perfil de acabado', { exact: true }).fill('3'); await page.getByLabel('Precio de Perfil de acabado', { exact: true }).fill('2'); await expect(summary(page).locator('.estimate-total')).toHaveText(/46/); await expect(summary(page).getByText(/Cotización incompleta/)).toBeVisible();
-  await page.reload(); await expect(page.getByRole('checkbox', { name: 'Incluir Perfil de acabado', exact: true })).toBeChecked(); await expect(page.getByLabel('Cantidad de Perfil de acabado', { exact: true })).toHaveValue('3'); await page.setViewportSize({ width: 320, height: 844 }); await noOverflow(page); await page.getByRole('button', { name: 'Autoadhesivos', exact: true }).click(); await expect(summary(page).getByText(/Adhesivo/)).toHaveCount(0); await expect(page.getByText('Autoadhesivo · sin pegamento adicional')).toBeVisible();
-});
+
 test('área directa, superficies múltiples, errores y decimales con coma', async ({ page }) => {
-  await page.goto('/'); await page.getByRole('button', { name: 'Pisos', exact: true }).click(); await page.getByRole('button', { name: 'Superficie m²', exact: true }).click(); await page.getByLabel('Área total superficie 1', { exact: true }).fill('12,5'); await expect(summary(page).locator('.coverage-grid')).toContainText(/12[,.]5/);
-  await page.getByRole('button', { name: 'Agregar superficie' }).click(); await expect(page.getByLabel('Ancho superficie 2', { exact: true })).toBeVisible(); await page.getByLabel('Ancho superficie 2', { exact: true }).fill('0'); await expect(summary(page).getByRole('button', { name: 'Añadir al presupuesto' })).toBeDisabled(); await expect(page.getByText('ingresa medidas mayores a cero.')).toBeVisible(); await page.getByLabel('Ancho superficie 2', { exact: true }).fill('3'); await expect(summary(page).getByRole('button', { name: 'Añadir al presupuesto' })).toBeEnabled();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pisos', exact: true }).click();
+  await page.getByRole('button', { name: 'Superficie m²', exact: true }).click();
+  await page.getByLabel('Área total superficie 1', { exact: true }).fill('12,5');
+  await expect(summary(page).locator('.coverage-grid')).toContainText(/12[,.]5/);
+  await page.getByRole('button', { name: 'Agregar superficie' }).click();
+  await page.getByLabel('Ancho superficie 2', { exact: true }).fill('0');
+  await expect(summary(page).getByRole('button', { name: 'Añadir al presupuesto' })).toBeDisabled();
+  await expect(page.getByText('ingresa medidas mayores a cero.')).toBeVisible();
+  await page.getByLabel('Ancho superficie 2', { exact: true }).fill('3');
+  await expect(summary(page).getByRole('button', { name: 'Añadir al presupuesto' })).toBeEnabled();
 });
+
 test('accesibilidad, escritorio y móvil sin desbordamiento; capturas', async ({ page }) => {
-  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message)); await page.goto('/'); await seller(page); await wpc(page);
-  await noOverflow(page); const desktopAudit = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze(); expect(desktopAudit.violations).toEqual([]);
-  await page.evaluate(() => { (document.activeElement as HTMLElement)?.blur(); window.scrollTo(0, 0); }); await page.evaluate(() => new Promise(requestAnimationFrame)); await page.screenshot({ path: 'artifacts/capturas/decokasa-escritorio.png', fullPage: true });
-  const sidebar = summary(page); await page.getByRole('heading', { name: 'Instalación', exact: true }).scrollIntoViewIfNeeded(); expect((await sidebar.boundingBox())!.y).toBeGreaterThanOrEqual(12);
-  await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => window.scrollTo(0,0)); await noOverflow(page); await expect(page.getByRole('link', { name: 'Cotización', exact: true })).toBeVisible(); await page.getByRole('combobox', { name: 'Vendedor', exact: true }).focus(); await expect(page.getByRole('combobox', { name: 'Vendedor', exact: true })).toBeFocused(); await page.getByRole('combobox', { name: 'Vendedor', exact: true }).blur();
-  const targets = await page.locator('button:visible').evaluateAll(elements => elements.map(el => ({ name: el.getAttribute('aria-label') || el.textContent, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })).filter(el => el.width < 43 || el.height < 43)); expect(targets).toEqual([]); const mobileAudit = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze(); expect(mobileAudit.violations).toEqual([]); await page.evaluate(() => { (document.activeElement as HTMLElement)?.blur(); window.scrollTo(0, 0); }); await page.evaluate(() => new Promise(requestAnimationFrame)); await page.screenshot({ path: 'artifacts/capturas/decokasa-movil.png', fullPage: true });
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Paneles WPC', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Sumar Gorillax · silicón estructural' }).check();
+  await expect(page.locator('.discount-offer')).toHaveClass(/is-shown/);
+  await noOverflow(page);
+  const desktopAudit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(desktopAudit.violations).toEqual([]);
+  await page.evaluate(() => { (document.activeElement as HTMLElement)?.blur(); window.scrollTo(0, 0); });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'artifacts/capturas/decokasa-escritorio.png', fullPage: true });
+
+  // Con la cotización ya fija (tras desplazarse), la oferta flotante no la tapa.
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.waitForTimeout(100);
+  const sidebar = await summary(page).boundingBox();
+  const offer = await page.locator('.discount-trigger').boundingBox();
+  expect(sidebar!.y + sidebar!.height).toBeLessThanOrEqual(offer!.y + 1);
+
+  await page.getByRole('button', { name: /Obtén un descuento/ }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'artifacts/capturas/decokasa-oferta.png' });
+  await page.keyboard.press('Escape');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await noOverflow(page);
+  const targets = await page.locator('button:visible, a.icon-button:visible').evaluateAll(elements => elements
+    .map(el => ({ name: el.getAttribute('aria-label') || el.textContent, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height }))
+    .filter(el => el.width < 43 || el.height < 43));
+  expect(targets).toEqual([]);
+  const mobileAudit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(mobileAudit.violations).toEqual([]);
+  await page.evaluate(() => { (document.activeElement as HTMLElement)?.blur(); window.scrollTo(0, 0); });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'artifacts/capturas/decokasa-movil.png', fullPage: true });
   for (const width of [320, 768]) { await page.setViewportSize({ width, height: 844 }); await noOverflow(page); }
-  await page.setViewportSize({ width: 844, height: 390 }); await noOverflow(page); await page.emulateMedia({ reducedMotion: 'reduce' }); expect(await page.locator('.product-card').first().evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0s'); expect(errors).toEqual([]);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await noOverflow(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await page.locator('.product-card').first().evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0s');
+  expect(errors).toEqual([]);
 });

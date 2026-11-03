@@ -1,1 +1,42 @@
-﻿:root{--canvas:#f5f4f0;--surface:#fff;--ink:#20211f;--muted:#63665e;--line:#dedfd7;--brand:#f5cf27;--brand-hover:#e9be13;--selected:#fff9dc;--pending:#74500a;--pending-surface:#fff7e5;--error:#ad3028;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--radius-control:8px;--radius-card:12px;--target:44px;--duration:160ms;--ease:cubic-bezier(.23,1,.32,1);--font:Arial,Helvetica,sans-serif}
+﻿/*
+ * Paleta oficial DECOKASA (documentos/paletaColores.jpeg): amarillo #FFD100, gris medio #6C6B6D, gris oscuro #515151.
+ * Roles: el amarillo marca acción y selección; el gris oscuro es texto y elementos fuertes; el gris medio, texto secundario.
+ * Contrastes sobre blanco: #515151 7,9:1 · #6C6B6D 5,3:1 · #515151 sobre #FFD100 5,4:1 · #8A6A00 5,1:1.
+ */
+:root {
+  --brand: #ffd100;
+  --brand-hover: #f2c600;
+  --brand-deep: #8a6a00;
+  --graphite: #515151;
+  --steel: #6c6b6d;
+
+  --canvas: #f4f4f3;
+  --surface: #fff;
+  --surface-muted: #f2f2f2;
+  --surface-hover: #e9e9e9;
+  --ink: var(--graphite);
+  --muted: var(--steel);
+  --line: #dcdcdc;
+  --line-strong: #949395;
+  --selected: #fff6cc;
+  --selected-border: #b38f00;
+  --success: #4f6b2a;
+  --pending: #74500a;
+  --pending-surface: #fff7e5;
+  --error: #ad3028;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --target: 44px;
+  --duration: 160ms;
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+  --font: Arial, Helvetica, sans-serif;
+}

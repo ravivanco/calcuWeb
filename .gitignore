@@ -11,3 +11,7 @@ output/
 !.env.example
 test-results/
 playwright-report/
+
+# Documentos internos con cédulas, precios de asesor y comisiones: no publicar.
+documentos/ASESORES*.docx
+documentos/COMISION*.xlsx

@@ -7,7 +7,7 @@ import { SectionHeading } from './SectionHeading';
 import { SurfacePreview } from './SurfacePreview';
 export function ProjectForm({ product, input, onChangeInput, result }: { product: Product; input: ProjectInput; onChangeInput: (v: ProjectInput) => void; result: CalculationResult }) {
   const number = (value: string) => { const n = parseUserNumber(value); return Number.isFinite(n) ? n : 0; };
-  return <section className="workspace-section measurements" id="medidas" aria-labelledby="measurements-title"><SectionHeading number="3" title="Medidas" id="measurements-title" detail={<span className="waste-badge"><Check size={13} aria-hidden="true"/> 10% de desperdicio incluido</span>}/>
+  return <section className="workspace-section measurements" id="medidas" aria-labelledby="measurements-title"><SectionHeading number="2" title="Medidas" id="measurements-title" detail={<span className="waste-badge"><Check size={13} aria-hidden="true"/> 10% de desperdicio incluido</span>}/>
     {input.surfaces.map((surface, index) => {
       const update = (changes: Partial<typeof surface>) => onChangeInput(withMeasurement(input, surface.id, changes));
       const direct = surface.measurementMode === 'area';

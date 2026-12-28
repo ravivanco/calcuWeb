@@ -9,7 +9,7 @@ Clientes finales de DECOKASA ven, calculan y cotizan revestimientos por su cuent
 ## Verdad del producto
 - Catálogo: 25 presentaciones de «Base_Maestra_Productos_Decokasa (BORRADOR 2) (1).xlsx», con medida, cobertura, uso, instalación, cantidad aproximada, complementos, combinaciones y venta adicional.
 - Precio mostrado: **precio almacén = PVP**. El precio asesor, el precio local y las comisiones son internos y no se publican.
-- Venta adicional: PVP de «COMISION ACTUALIZADO 2026» solo cuando el nombre coincide sin ambigüedad; si no, «Precio con tu asesor».
+- Venta adicional: PVP de «COMISION ACTUALIZADO 2026» solo cuando el nombre coincide sin ambigüedad, o precio indicado por el cliente (2026-12-28); si no, «Precio con tu asesor».
 - Asesores: 22 personas de «ASESORES DOC COMPLETO» con nombre, grupo y teléfono empresarial. Las cédulas no se publican.
 - No hay servidor, inventario ni precios en línea: todo vive en el navegador.
 

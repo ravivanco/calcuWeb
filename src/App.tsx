@@ -101,7 +101,7 @@ export default function App() {
           </div>
         </main>
         <footer className="site-footer">
-          <span>DECOKASA · Decoración de interiores y muebles</span>
+          <span>DECOKASA · Decoración de interiores</span>
           <span>Guardado en este navegador</span>
         </footer>
         <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
@@ -116,7 +116,7 @@ export default function App() {
           onLoad={item => { setProjectInput(structuredClone(item.input)); setAnnouncement('Cálculo recuperado.'); }}
         />
         <ResetConfirmModal open={resetOpen} onClose={() => setResetOpen(false)} onConfirm={state.resetProject} />
-        <DiscountOffer advisor={advisor} lines={budgetItems.length ? budgetLines : currentLines} />
+        <DiscountOffer advisor={advisor} advisorLines={budgetItems.length ? budgetLines : currentLines} currentLines={currentLines} />
       </div>
     </>
   );

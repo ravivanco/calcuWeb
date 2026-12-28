@@ -13,7 +13,9 @@ Catálogo compacto de muestras, formulario continuo y cotización lateral fija (
 Los tokens están en `src/styles/tokens.css` y `design-tokens.json`; los colores fijos anteriores de tono verdoso o beige se sustituyeron por tokens.
 
 ## Oferta flotante
-Píldora gris oscuro con insignia amarilla, abajo a la derecha. Un solo momento de movimiento: entra deslizándose (700 ms, ease-out expo) y un brillo la recorre tres veces con pausa. Al pulsarla se abre una tarjeta no modal (Escape o clic fuera la cierran; el foco vuelve al botón) con el asesor asignado y el botón de WhatsApp. Movimiento reducido: sin entrada ni brillo. En escritorio la cotización fija termina por encima de la píldora.
+Hasta 1000 px, una barra inferior de fondo sólido reúne el total del cálculo actual y el botón «Obtén un descuento». El total enlaza con la cotización y muestra «—» si el cálculo es inválido. La barra mide unos 64 px más el área segura inferior. La página reserva ese espacio al pie y al desplazar campos enfocados. Con una altura de 450 px o menos, la barra pasa al flujo de la página.
+
+Desde 1001 px, la píldora gris oscuro con insignia amarilla queda abajo a la derecha, debajo del aviso de precios referenciales al cargar. Entra deslizándose durante 700 ms con la curva ease-out expo y un brillo la recorre tres veces. En ambos tamaños, el botón abre una tarjeta con el asesor asignado y su enlace a WhatsApp. Se cierra con Escape, el botón de cierre o un clic fuera. El foco vuelve al botón al cerrar, salvo si el clic ya movió el foco a otro control. Se desactivan la entrada y el brillo con movimiento reducido. La oferta se oculta al imprimir.
 
 ## Impresión
 Membrete: bloque gris oscuro con el logo blanco y eslogan, filete amarillo, partidas con medida, recuadro del asesor y pie con sucursales, celular y web.

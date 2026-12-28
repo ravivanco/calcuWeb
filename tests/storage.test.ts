@@ -1,7 +1,7 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CATALOG_VERSION, getProduct } from '../src/data/catalog';
-import { calculateProject } from '../src/utils/calculator';
+import { buildQuote, calculateProject, quoteTotals } from '../src/utils/calculator';
 import { decodeWorkspace, encodeWorkspace, getDefaultInput, isProjectInput, withMeasurement } from '../src/utils/storage';
 
 const snapshot = () => {
@@ -22,6 +22,25 @@ test('guarda y restaura entrada, adicionales y presupuesto recalculado', () => {
   assert.equal(restored.items[0]!.result.unitsToBuy, 24);
   assert.equal(restored.items[0]!.product.priceUSD, 17.25);
   assert.equal(restored.notice, '');
+});
+
+test('rules v1 conserva cotizaciones, recalcula adicionales y muestra aviso', () => {
+  const saved = snapshot();
+  saved.input.extraSelection = [{ id: 'gorilax' }, { id: 'perfiles-wpc', quantity: 2 }];
+  const restored = decodeWorkspace({
+    version: CATALOG_VERSION,
+    rulesVersion: 'base-maestra-extras-v1',
+    input: saved.input,
+    items: [{ id: saved.id, createdAt: saved.createdAt, input: saved.input }],
+  });
+  assert.equal(restored.items.length, 1);
+  assert.equal(restored.items[0]!.id, saved.id);
+  assert.equal(restored.items[0]!.result.isValid, true);
+  assert.equal(restored.items[0]!.product.name, saved.product.name);
+  assert.equal(restored.items[0]!.input.extraSelection.length, 2);
+  assert.equal(restored.items[0]!.result.extras.find(e => e.id === 'perfiles-wpc')!.quantity, 2);
+  assert.equal(quoteTotals(buildQuote(restored.items)).amount, 525.01);
+  assert.equal(restored.notice, 'Actualizamos tus cotizaciones con el catálogo y los precios de almacén vigentes.');
 });
 
 test('migra el espacio anterior: quita vendedor, precios manuales y complementos antiguos', () => {

@@ -31,8 +31,19 @@ test('variantes con la misma medida conservan su propio precio almacén', () => 
     ['Lámina PVC Premium', '1,22 × 2,44 m', 43.7],
     ['Lámina PVC Bambú', '1,22 × 2,44 m', 17.25],
   ]);
-  const adhesives = PRODUCTS.filter(p => p.family === 'adhesivas' && p.measureLabel === '0,60 × 2,44 m');
-  assert.deepEqual(adhesives.map(p => p.priceUSD), [33.93, 32.2, 46, 29.9]);
+  const adhesives = PRODUCTS.filter(p => p.family === 'adhesivas' && p.id !== 'adhesiva-3m');
+  assert.deepEqual(adhesives.map(p => [p.measureLabel, p.priceUSD]), [
+    ['1,20 × 2,60 m', 33.93],
+    ['1,20 × 2,60 m', 32.2],
+    ['1,20 × 2,60 m', 46],
+    ['1,20 × 2,60 m', 29.9],
+  ]);
+  assert.deepEqual(adhesives.map(p => [p.widthM, p.heightM, p.publishedCoverageM2]), [
+    [1.2, 2.6, 3.12], [1.2, 2.6, 3.12], [1.2, 2.6, 3.12], [1.2, 2.6, 3.12],
+  ]);
+  assert.equal(getProduct('adhesiva-3m').measureLabel, '1,20 × 3,00 m');
+  assert.deepEqual(adhesives.map(p => run(input(p.id)).unitsToBuy), [4, 4, 4, 4]);
+  assert.deepEqual(adhesives.map(p => quoteTotals(buildQuote([snapshot(input(p.id))])).amount), [135.72, 128.8, 184, 119.6]);
   assert.deepEqual(PRODUCTS.filter(p => p.family === 'wpc').map(p => p.priceUSD), [17.25, 20.7, 12.65]);
   const same = buildQuote([snapshot(input('pvc-prime')), snapshot(input('pvc-bambu'), '2')]);
   assert.equal(same.length, 2, 'misma medida, partidas separadas');
@@ -91,21 +102,28 @@ test('la venta adicional solo se suma cuando el cliente la marca', () => {
   assert.equal(quoteTotals(lines).incomplete, false);
 });
 
-test('adicionales sin precio confirmado quedan «por consultar» y no se inventan', () => {
-  const v = input('wpc-ranurado', { extraSelection: [{ id: 'perfiles-wpc', quantity: 3 }] });
-  const r = run(v);
-  assert.equal(r.isValid, true);
-  assert.deepEqual(r.extras.map(e => [e.id, e.quantity, e.manual]), [['perfiles-wpc', 3, true]]);
-  const lines = buildQuote([snapshot(v)]);
-  const line = lines.find(l => l.id === 'extra:perfiles-wpc')!;
-  assert.equal(line.unitPriceUSD, null);
-  assert.equal(line.subtotalUSD, null);
-  const totals = quoteTotals(lines);
-  assert.equal(totals.amount, 414);
-  assert.equal(totals.pendingPriceCount, 1);
-  for (const n of [0, -1, 1.5, NaN, Infinity, 1_000_001]) {
-    v.extraSelection[0]!.quantity = n;
-    assert.equal(run(v).isValid, false, String(n));
+test('un adicional con precio null queda «por consultar»; el camino pendiente conserva cobertura', () => {
+  const extra = EXTRAS.find(e => e.id === 'perfiles-wpc')!;
+  const originalPrice = extra.priceUSD;
+  try {
+    extra.priceUSD = null;
+    const v = input('wpc-ranurado', { extraSelection: [{ id: 'perfiles-wpc', quantity: 3 }] });
+    const r = run(v);
+    assert.equal(r.isValid, true);
+    assert.deepEqual(r.extras.map(e => [e.id, e.quantity, e.manual]), [['perfiles-wpc', 3, true]]);
+    const lines = buildQuote([snapshot(v)]);
+    const line = lines.find(l => l.id === 'extra:perfiles-wpc')!;
+    assert.equal(line.unitPriceUSD, null);
+    assert.equal(line.subtotalUSD, null);
+    const totals = quoteTotals(lines);
+    assert.equal(totals.amount, 414);
+    assert.equal(totals.pendingPriceCount, 1);
+    for (const n of [0, -1, 1.5, NaN, Infinity, 1_000_001]) {
+      v.extraSelection[0]!.quantity = n;
+      assert.equal(run(v).isValid, false, String(n));
+    }
+  } finally {
+    extra.priceUSD = originalPrice;
   }
 });
 
@@ -124,6 +142,16 @@ test('todos los adicionales referenciados existen y los precios son PVP', () => 
   for (const p of PRODUCTS) for (const rule of p.extras) assert.ok(ids.has(rule.id), `${p.name}: ${rule.id}`);
   assert.equal(EXTRAS.find(e => e.id === 'gorilax')!.priceUSD, 13.23);
   assert.equal(EXTRAS.find(e => e.id === 'zocalo')!.priceUSD, 6.33);
+  assert.deepEqual(['vinchas-ext', 'perfiles-ext', 'perfil-inicio-cielo', 'perfiles-wpc'].map(id => {
+    const { name, priceUSD } = EXTRAS.find(e => e.id === id)!;
+    return [id, name, priceUSD];
+  }), [
+    ['vinchas-ext', 'Vinchas EXT', 0.51],
+    ['perfiles-ext', 'Perfiles de exterior', 14.95],
+    ['perfil-inicio-cielo', 'Ángulo', 6.9],
+    ['perfiles-wpc', 'Filo WPC', 9.2],
+  ]);
+  assert.ok(PRODUCTS.filter(p => p.family === 'wpc').every(p => p.complements.includes('Filo WPC')));
 });
 
 test('el presupuesto consolida consumos exactos antes de redondear adicionales', () => {
@@ -171,7 +199,9 @@ test('números con coma decimal y texto parcial se tratan correctamente', () => 
 
 test('CSV incluye medida, precio almacén y estado sin fabricar subtotales', () => {
   const q = buildQuote([snapshot(input('wpc-ranurado', { extraSelection: [{ id: 'perfiles-wpc', quantity: 2 }] }))]);
-  const csv = quoteToCsv(q);
+  assert.ok(quoteToCsv(q).includes('"9.2"'));
+  const line = q.find(l => l.id === 'extra:perfiles-wpc')!;
+  const csv = quoteToCsv(q.map(l => l === line ? { ...l, unitPriceUSD: null, subtotalUSD: null } : l));
   assert.ok(csv.startsWith('﻿'));
   assert.ok(csv.includes('"Medida"'));
   assert.ok(csv.includes('"15 cm × 2,90 m"'));

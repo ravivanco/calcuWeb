@@ -33,8 +33,8 @@ Material → Medidas → Instalación → Venta adicional → Cotización.
 
 | Archivo | Uso |
 |---|---|
-| `src/data/catalog.ts` | Base Maestra «(BORRADOR 2) (1)»: precios PVP, medidas, instalación, recomendaciones. |
-| `src/data/extras.ts` | Venta adicional con PVP de «COMISION ACTUALIZADO 2026» cuando el nombre coincide. |
+| `src/data/catalog.ts` | Base Maestra «(BORRADOR 2) (1)»: precios PVP, medidas, instalación, recomendaciones. La medida de cuatro adhesivas (1,20 × 2,60 m) es indicación del cliente del 2026-12-28 y prevalece sobre el Excel. |
+| `src/data/extras.ts` | Venta adicional con PVP de «COMISION ACTUALIZADO 2026» cuando el nombre coincide; Vinchas EXT, Perfiles de exterior, Ángulo y Filo WPC, por indicación del cliente (2026-12-28). |
 | `src/data/advisors.ts` | Asesores y rotación. |
 
 Para cambiar precios o asesores se editan estos archivos y se vuelve a compilar.

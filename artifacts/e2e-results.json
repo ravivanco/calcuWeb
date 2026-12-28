@@ -1,12 +1,12 @@
 {
   "config": {
     "argv": [
-      "C:\\nvm4w\\nodejs\\node.exe",
-      "C:\\Users\\USUARIO\\Desktop\\calcuWeb\\node_modules\\@playwright\\test\\cli.js",
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\RICHARD\\decoCalcu\\node_modules\\@playwright\\test\\cli.js",
       "test"
     ],
-    "configFile": "C:\\Users\\USUARIO\\Desktop\\calcuWeb\\playwright.config.ts",
-    "rootDir": "C:/Users/USUARIO/Desktop/calcuWeb/tests/e2e",
+    "configFile": "C:\\RICHARD\\decoCalcu\\playwright.config.ts",
+    "rootDir": "C:/RICHARD/decoCalcu/tests/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -22,7 +22,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/USUARIO/Desktop/calcuWeb/test-results",
+        "outputDir": "C:/RICHARD/decoCalcu/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -30,7 +30,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "C:/Users/USUARIO/Desktop/calcuWeb/tests/e2e",
+        "testDir": "C:/RICHARD/decoCalcu/tests/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -42,15 +42,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\USUARIO\\Desktop\\calcuWeb\\test-results",
+        "outputDir": "C:\\RICHARD\\decoCalcu\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "",
-        "testDir": "C:\\Users\\USUARIO\\Desktop\\calcuWeb\\tests\\e2e",
-        "snapshotDir": "C:\\Users\\USUARIO\\Desktop\\calcuWeb\\tests\\e2e",
+        "testDir": "C:\\RICHARD\\decoCalcu\\tests\\e2e",
+        "snapshotDir": "C:\\RICHARD\\decoCalcu\\tests\\e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 30000,
@@ -109,7 +109,7 @@
       "line": 0,
       "specs": [
         {
-          "title": "vendedor buscable, teclado y foco visible; sin predeterminado ni campos eliminados",
+          "title": "precio almacén por variante, sin selector de vendedor ni campos eliminados",
           "ok": true,
           "tags": [],
           "tests": [
@@ -124,12 +124,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2667,
+                  "duration": 1178,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-25T21:32:33.735Z",
+                  "startTime": "2026-12-28T18:35:36.279Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -137,13 +137,13 @@
               "status": "expected"
             }
           ],
-          "id": "c84fc9b033753d864dd2-80573486480594fa2d11",
+          "id": "c84fc9b033753d864dd2-949904d89e3b47c5525f",
           "file": "calculator.spec.ts",
-          "line": 8,
+          "line": 16,
           "column": 1
         },
         {
-          "title": "adhesivo incluido, cambios de medidas y aberturas, complementos y persistencia",
+          "title": "instalación, recomendaciones y venta adicional que solo se suma al marcarla",
           "ok": true,
           "tags": [],
           "tests": [
@@ -158,12 +158,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3603,
+                  "duration": 1196,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-25T21:32:36.814Z",
+                  "startTime": "2026-12-28T18:35:37.890Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -171,13 +171,13 @@
               "status": "expected"
             }
           ],
-          "id": "c84fc9b033753d864dd2-41c8989e3d16be1f5c87",
+          "id": "c84fc9b033753d864dd2-2c9224f81036525b8619",
           "file": "calculator.spec.ts",
-          "line": 17,
+          "line": 37,
           "column": 1
         },
         {
-          "title": "presupuesto conserva vendedor histórico, exportación CSV e impresión coherentes",
+          "title": "oferta flotante con el asesor recomendado y WhatsApp con la cotización",
           "ok": true,
           "tags": [],
           "tests": [
@@ -192,12 +192,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4813,
+                  "duration": 2335,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-25T21:32:40.439Z",
+                  "startTime": "2026-12-28T18:35:39.098Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -205,13 +205,13 @@
               "status": "expected"
             }
           ],
-          "id": "c84fc9b033753d864dd2-d8f0f07269171a120b8d",
+          "id": "c84fc9b033753d864dd2-2d8e1278d29b7ceada57",
           "file": "calculator.spec.ts",
-          "line": 27,
+          "line": 63,
           "column": 1
         },
         {
-          "title": "PVC pendiente, complementos manuales y autoadhesivo sin adhesivo",
+          "title": "presupuesto, CSV e impresión con membrete, medidas y asesor",
           "ok": true,
           "tags": [],
           "tests": [
@@ -226,12 +226,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3113,
+                  "duration": 1320,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-25T21:32:45.271Z",
+                  "startTime": "2026-12-28T18:35:41.444Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -239,9 +239,9 @@
               "status": "expected"
             }
           ],
-          "id": "c84fc9b033753d864dd2-3f2b038ec820478056e9",
+          "id": "c84fc9b033753d864dd2-f08d45ceaa6a5ac1928b",
           "file": "calculator.spec.ts",
-          "line": 36,
+          "line": 82,
           "column": 1
         },
         {
@@ -260,12 +260,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1934,
+                  "duration": 785,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-25T21:32:48.408Z",
+                  "startTime": "2026-12-28T18:35:42.774Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -275,7 +275,177 @@
           ],
           "id": "c84fc9b033753d864dd2-185d9fbc293dce95f187",
           "file": "calculator.spec.ts",
-          "line": 41,
+          "line": 112,
+          "column": 1
+        },
+        {
+          "title": "barra inferior y etiquetas de familias a 320 px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 789,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T18:35:43.570Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c84fc9b033753d864dd2-3e2f1bff9ec4d1ba6709",
+          "file": "calculator.spec.ts",
+          "line": 128,
+          "column": 3
+        },
+        {
+          "title": "barra inferior y etiquetas de familias a 390 px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 771,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T18:35:44.371Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c84fc9b033753d864dd2-7e35bb63daa0b7c547d3",
+          "file": "calculator.spec.ts",
+          "line": 128,
+          "column": 3
+        },
+        {
+          "title": "la barra deja visible el pie de página al llegar al final a 390 px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 582,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T18:35:45.151Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c84fc9b033753d864dd2-5663d9178fabea4ee63f",
+          "file": "calculator.spec.ts",
+          "line": 160,
+          "column": 1
+        },
+        {
+          "title": "la oferta deja visible el aviso de precios al cargar a 1440 × 1000",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2098,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T18:35:45.744Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c84fc9b033753d864dd2-5e3666857e5bb09e14ad",
+          "file": "calculator.spec.ts",
+          "line": 173,
+          "column": 1
+        },
+        {
+          "title": "los precios de venta adicional llegan al borde derecho a 390 px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 680,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T18:35:47.860Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c84fc9b033753d864dd2-3251ce71ca58e3a3c207",
+          "file": "calculator.spec.ts",
+          "line": 189,
           "column": 1
         },
         {
@@ -294,12 +464,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7243,
+                  "duration": 6987,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-25T21:32:50.361Z",
+                  "startTime": "2026-12-28T18:35:48.560Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -309,7 +479,7 @@
           ],
           "id": "c84fc9b033753d864dd2-1937182e33c14fdc35a1",
           "file": "calculator.spec.ts",
-          "line": 45,
+          "line": 200,
           "column": 1
         }
       ]
@@ -317,9 +487,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-10-25T21:32:30.384Z",
-    "duration": 28950.791,
-    "expected": 6,
+    "startTime": "2026-12-28T18:35:34.734Z",
+    "duration": 21451.082000000002,
+    "expected": 11,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

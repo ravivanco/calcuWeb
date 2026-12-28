@@ -1,6 +1,6 @@
 import type { ExtraRule, FamilyId, InstallationRule, Product, Texture } from '../types/calculator';
 
-/** Fuente: «Base_Maestra_Productos_Decokasa (BORRADOR 2) (1).xlsx». Precio = PVP (precio almacén). */
+/** Fuente: «Base_Maestra_Productos_Decokasa (BORRADOR 2) (1).xlsx». Precio = PVP (precio almacén). Medida de las cuatro adhesivas actualizada por indicaciones del cliente (2026-12-28), prevalece sobre el Excel. */
 export const CATALOG_VERSION = 'decokasa-base-maestra-2026-11-v1';
 /** Versiones anteriores cuyos cálculos guardados se pueden migrar. */
 export const LEGACY_CATALOG_VERSIONS = ['decokasa-manual-2026-10-v1'];
@@ -91,7 +91,7 @@ const wpc = (id: string, name: string, heightM: number, measureLabel: string, pu
     installationQuantity: '1 Gorillax × 3 paneles / 3 vinchas',
     installationRules: [gorillax(3), { label: 'Vinchas', unit: 'unidad', unitsPerPanel: 3, alternative: true }],
     extras: [gorillaxExtra(3), { id: 'vinchas-wpc', unitsPerPanel: 3 }, { id: 'perfiles-wpc' }],
-    complements: ['Perfiles de WPC', 'Perfil de luz', 'Luces LED'],
+    complements: ['Filo WPC', 'Perfil de luz', 'Luces LED'],
     combinations: ['Láminas PVC', 'Perfiles de luz', 'Luz LED'],
   },
 );
@@ -108,10 +108,10 @@ export const PRODUCTS: Product[] = [
   pvc('pvc-bambu', 'Lámina PVC Bambú', 17.25, 'bamboo', 'Lámina decorativa PVC Bambú para interiores.'),
 
   adhesive('adhesiva-3m', 'Lámina Adhesiva 3M', 1.2, 3, '1,20 × 3,00 m', 3.6, 29.9, 'wood', 'Formato de tres metros con instalación autoadhesiva.'),
-  adhesive('adhesiva-monocromatica', 'Lámina Adhesiva Monocromática', 0.6, 2.44, '0,60 × 2,44 m', 1.46, 33.93, 'marble', 'Lámina autoadhesiva de un solo tono.'),
-  adhesive('adhesiva-maderada', 'Lámina Adhesiva Maderada', 0.6, 2.44, '0,60 × 2,44 m', 1.46, 32.2, 'wood', 'Lámina autoadhesiva con acabado de madera.'),
-  adhesive('adhesiva-figuras', 'Lámina Adhesiva de Figuras', 0.6, 2.44, '0,60 × 2,44 m', 1.46, 46, 'geometric', 'Lámina autoadhesiva con diseños de figuras.'),
-  adhesive('adhesiva-clasica', 'Lámina Adhesiva Clásica', 0.6, 2.44, '0,60 × 2,44 m', 1.46, 29.9, 'marble', 'Lámina autoadhesiva de línea clásica.'),
+  adhesive('adhesiva-monocromatica', 'Lámina Adhesiva Monocromática', 1.2, 2.6, '1,20 × 2,60 m', 3.12, 33.93, 'marble', 'Lámina autoadhesiva de un solo tono.'),
+  adhesive('adhesiva-maderada', 'Lámina Adhesiva Maderada', 1.2, 2.6, '1,20 × 2,60 m', 3.12, 32.2, 'wood', 'Lámina autoadhesiva con acabado de madera.'),
+  adhesive('adhesiva-figuras', 'Lámina Adhesiva de Figuras', 1.2, 2.6, '1,20 × 2,60 m', 3.12, 46, 'geometric', 'Lámina autoadhesiva con diseños de figuras.'),
+  adhesive('adhesiva-clasica', 'Lámina Adhesiva Clásica', 1.2, 2.6, '1,20 × 2,60 m', 3.12, 29.9, 'marble', 'Lámina autoadhesiva de línea clásica.'),
 
   geometric('geometrico-ax', 'Panel Geométrico Design AX', 0.6, 0.6, '60 × 60 cm', 0.36, 38.61, 8, ['PVC', 'WPET', 'WPC', 'Luz LED'], 'Módulo geométrico Design AX de 60 × 60 cm.'),
   geometric('geometrico-clasico', 'Panel Geométrico Clásico', 0.6, 0.6, '60 × 60 cm', 0.36, 12.65, 8, ['PVC', 'WPET', 'WPC', 'Luz LED'], 'Módulo geométrico clásico de 60 × 60 cm.'),

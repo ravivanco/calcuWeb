@@ -2,7 +2,7 @@
 import { getExtra } from '../data/extras';
 
 export const WASTE_PERCENT = 10 as const;
-export const RULES_VERSION = 'base-maestra-extras-v1';
+export const RULES_VERSION = 'base-maestra-extras-v2';
 
 export function parseUserNumber(value: string | number): number {
   if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;

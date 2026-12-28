@@ -2,13 +2,16 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { BadgePercent, MessageCircle, X } from 'lucide-react';
 import type { QuoteLine } from '../types/calculator';
 import { formatPhone, whatsappUrl, type Advisor } from '../data/advisors';
-import { quoteMessage } from '../utils/calculator';
+import { formatCurrency, quoteMessage, quoteTotals } from '../utils/calculator';
 
-/**
- * Oferta flotante: «Obtén un descuento». Al abrirse muestra el asesor recomendado por la rotación
- * y abre WhatsApp con el resumen de la cotización ya escrito.
- */
-export function DiscountOffer({ advisor, lines }: { advisor: Advisor; lines: QuoteLine[] }) {
+interface DiscountOfferProps {
+  advisor: Advisor;
+  advisorLines: QuoteLine[];
+  currentLines: QuoteLine[];
+}
+
+/** Oferta de descuento con el asesor asignado y un resumen para WhatsApp. */
+export function DiscountOffer({ advisor, advisorLines, currentLines }: DiscountOfferProps) {
   const [shown, setShown] = useState(false);
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -17,6 +20,8 @@ export function DiscountOffer({ advisor, lines }: { advisor: Advisor; lines: Quo
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const firstName = advisor.name.split(' ')[0]!;
+  const total = quoteTotals(currentLines);
+  const currentTotal = total.hasPrices && Number.isFinite(total.amount) ? formatCurrency(total.amount) : '—';
 
   useEffect(() => {
     const timer = setTimeout(() => setShown(true), 900);
@@ -29,12 +34,20 @@ export function DiscountOffer({ advisor, lines }: { advisor: Advisor; lines: Quo
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { setOpen(false); triggerRef.current?.focus(); }
     };
-    const onPointer = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    const onOutsideClick = (event: MouseEvent) => {
+      if (rootRef.current?.contains(event.target as Node)) return;
+      setOpen(false);
+      const active = document.activeElement;
+      if (active === document.body || panelRef.current?.contains(active)) {
+        triggerRef.current?.focus({ preventScroll: true });
+      }
     };
     document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onPointer);
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onPointer); };
+    document.addEventListener('click', onOutsideClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onOutsideClick);
+    };
   }, [open]);
 
   return (
@@ -56,15 +69,19 @@ export function DiscountOffer({ advisor, lines }: { advisor: Advisor; lines: Quo
           </div>
           <a
             className="button-primary full-width discount-cta"
-            href={whatsappUrl(advisor, quoteMessage(lines, firstName))}
+            href={whatsappUrl(advisor, quoteMessage(advisorLines, firstName))}
             target="_blank"
             rel="noopener noreferrer"
           >
             <MessageCircle size={17} aria-hidden="true" /> Escribir a {firstName} por WhatsApp
           </a>
-          <small>{lines.length ? 'Se enviará el resumen de tu cotización.' : 'Cuéntale qué espacio quieres renovar.'}</small>
+          <small>{advisorLines.length ? 'Se enviará el resumen de tu cotización.' : 'Cuéntale qué espacio quieres renovar.'}</small>
         </div>
       )}
+      <a className="discount-total" href="#cotizacion">
+        <span>Total de la cotización</span>
+        <strong>{currentTotal}</strong>
+      </a>
       <button
         ref={triggerRef}
         className="discount-trigger"
